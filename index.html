@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0e17">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CyberTrack">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>CyberTrack</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e17 0%, #1a1a2e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .container { max-width: 600px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #00ff88;
+            font-size: 0.9em;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 15px;
+            padding: 20px 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.75em;
+            color: #888;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-title {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .progress-percent {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #888;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            color: #00ff88;
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Stage Section */
+        .stage-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stage-title {
+            font-size: 1.2em;
+            color: #00d4ff;
+        }
+
+        .stage-progress {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Topic Item */
+        .topic-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .topic-item:hover {
+            background: rgba(0, 255, 136, 0.1);
+            transform: translateX(5px);
+        }
+
+        .topic-item.completed {
+            opacity: 0.6;
+        }
+
+        .topic-item.completed .topic-text {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        .topic-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #00ff88;
+            border-radius: 6px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .topic-checkbox.checked {
+            background: #00ff88;
+        }
+
+        .topic-checkbox.checked::after {
+            content: '✓';
+            color: #0a0e17;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .topic-info {
+            flex: 1;
+        }
+
+        .topic-text {
+            font-size: 1em;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .topic-desc {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .topic-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+
+        /* Platforms Section */
+        .platform-card {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .platform-card:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .platform-icon {
+            font-size: 2.5em;
+            margin-right: 20px;
+        }
+
+        .platform-info { flex: 1; }
+
+        .platform-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .platform-desc {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .platform-link {
+            display: inline-block;
+            padding: 8px 15px;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            color: #0a0e17;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .platform-link:hover {
+            transform: scale(1.05);
+        }
+
+        /* Certs Section */
+        .cert-card {
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .cert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cert-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #00d4ff;
+        }
+
+        .cert-level {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .level-beginner { background: #00ff88; color: #0a0e17; }
+        .level-medium { background: #ffc107; color: #0a0e17; }
+        .level-advanced { background: #f85149; color: #fff; }
+
+        .cert-desc {
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .cert-price {
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Days Counter */
+        .days-counter {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 212, 255, 0.2));
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .days-value {
+            font-size: 4em;
+            font-weight: 700;
+            color: #00ff88;
+            font-family: 'Courier New', monospace;
+            line-height: 1;
+        }
+
+        .days-label {
+            color: #00d4ff;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .start-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background: linear-gradient(90deg, #00ff88, #00d4ff);
+            border: none;
+            border-radius: 10px;
+            color: #0a0e17;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Notes */
+        .notes-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .notes-title {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .notes-input {
+            width: 100%;
+            height: 100px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            padding: 15px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .notes-input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        /* Hidden sections */
+        .section-content { display: none; }
+        .section-content.active { display: block; }
+
+        @media (max-width: 400px) {
+            .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .stat-card { padding: 15px 10px; }
+            .stat-value { font-size: 1.5em; }
+            .logo { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🔐 CyberTrack</div>
+            <p class="subtitle">> Путь в кибербезопасность_</p>
+        </div>
+
+        <!-- Days Counter -->
+        <div class="days-counter">
+            <div class="days-value" id="daysCount">0</div>
+            <div class="days-label">дней обучения</div>
+            <button class="start-btn" id="startBtn" onclick="toggleLearning()">Начать обучение</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="completedCount">0</div>
+                <div class="stat-label">Пройдено</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Всего</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="streakCount">0</div>
+                <div class="stat-label">Стрик 🔥</div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="progress-title">Общий прогресс</span>
+                <span class="progress-percent" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="basics" onclick="switchTab('basics')">📚 Основы</button>
+            <button class="tab" data-tab="practice" onclick="switchTab('practice')">🎮 Практика</button>
+            <button class="tab" data-tab="platforms" onclick="switchTab('platforms')">🌐 Платформы</button>
+            <button class="tab" data-tab="certs" onclick="switchTab('certs')">📜 Сертификаты</button>
+            <button class="tab" data-tab="notes" onclick="switchTab('notes')">📝 Заметки</button>
+        </div>
+
+        <!-- Basics Section -->
+        <div id="basics" class="section-content active">
+            <div class="stage-section">
+                <div class="stage-header">
+                    <span class="stage-title">🌐 Сети</span>
+                    <span class="stage-progress" id="networkProgress">0/5</span>
+                </div>
+                <div id="networkTopics"></div>
+            </div>
+
+            <div class="stage-section">
+                <div class="stage-header">
+                    <span class="stage-title">🐧 Linux</span>
+                    <span class="stage-progress" id="linuxProgress">0/5</span>
+                </div>
+                <div id="linuxTopics"></div>
+            </div>
+
+            <div class="stage-section">
+                <div class="stage-header">
+                    <span class="stage-title">🔑 Безопасность</span>
+                    <span class="stage-progress" id="securityProgress">0/5</span>
+                </div>
+                <div id="securityTopics"></div>
+            </div>
+        </div>
+
+        <!-- Practice Section -->
+        <div id="practice" class="section-content">
+            <div class="stage-section">
+                <div class="stage-header">
+                    <span class="stage-title">🎯 Практические задачи</span>
+                    <span class="stage-progress" id="practiceProgress">0/6</span>
+                </div>
+                <div id="practiceTopics"></div>
+            </div>
+        </div>
+
+        <!-- Platforms Section -->
+        <div id="platforms" class="section-content">
+            <div class="platform-card">
+                <div class="platform-icon">🎮</div>
+                <div class="platform-info">
+                    <div class="platform-name">TryHackMe</div>
+                    <div class="platform-desc">Интерактивные лаборатории для начинающих. Есть бесплатный контент!</div>
+                    <a href="https://tryhackme.com" target="_blank" class="platform-link">Открыть →</a>
+                </div>
+            </div>
+
+            <div class="platform-card">
+                <div class="platform-icon">🏴‍☠️</div>
+                <div class="platform-info">
+                    <div class="platform-name">HackTheBox</div>
+                    <div class="platform-desc">CTF задачи и реальные машины для взлома</div>
+                    <a href="https://hackthebox.com" target="_blank" class="platform-link">Открыть →</a>
+                </div>
+            </div>
+
+            <div class="platform-card">
+                <div class="platform-icon">🕸️</div>
+                <div class="platform-info">
+                    <div class="platform-name">PortSwigger Academy</div>
+                    <div class="platform-desc">Веб-уязвимости (SQL injection, XSS и др.) — бесплатно!</div>
+                    <a href="https://portswigger.net/web-security" target="_blank" class="platform-link">Открыть →</a>
+                </div>
+            </div>
+
+            <div class="platform-card">
+                <div class="platform-icon">🚩</div>
+                <div class="platform-info">
+                    <div class="platform-name">PicoCTF</div>
+                    <div class="platform-desc">CTF для начинающих от Carnegie Mellon University</div>
+                    <a href="https://picoctf.org" target="_blank" class="platform-link">Открыть →</a>
+                </div>
+            </div>
+
+            <div class="platform-card">
+                <div class="platform-icon">📺</div>
+                <div class="platform-info">
+                    <div class="platform-name">YouTube каналы</div>
+                    <div class="platform-desc">NetworkChuck, John Hammond, LiveOverflow</div>
+                    <a href="https://youtube.com/@NetworkChuck" target="_blank" class="platform-link">Смотреть →</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Certs Section -->
+        <div id="certs" class="section-content">
+            <div class="cert-card">
+                <div class="cert-header">
+                    <span class="cert-name">CompTIA Security+</span>
+                    <span class="cert-level level-beginner">Начальный</span>
+                </div>
+                <div class="cert-desc">Базовая сертификация по безопасности. Признана во всём мире.</div>
+                <div class="cert-price">~$400</div>
+            </div>
+
+            <div class="cert-card">
+                <div class="cert-header">
+                    <span class="cert-name">CEH (Certified Ethical Hacker)</span>
+                    <span class="cert-level level-medium">Средний</span>
+                </div>
+                <div class="cert-desc">Этичный хакинг. Популярна для пентестеров.</div>
+                <div class="cert-price">~$1200</div>
+            </div>
+
+            <div class="cert-card">
+                <div class="cert-header">
+                    <span class="cert-name">OSCP</span>
+                    <span class="cert-level level-advanced">Продвинутый</span>
+                </div>
+                <div class="cert-desc">Offensive Security. Практический экзамен 24 часа. Очень ценится!</div>
+                <div class="cert-price">~$1600</div>
+            </div>
+
+            <div class="cert-card">
+                <div class="cert-header">
+                    <span class="cert-name">CISSP</span>
+                    <span class="cert-level level-advanced">Продвинутый</span>
+                </div>
+                <div class="cert-desc">Для менеджеров безопасности. Требует 5 лет опыта.</div>
+                <div class="cert-price">~$750</div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notes" class="section-content">
+            <div class="notes-section">
+                <div class="notes-title">📝 Мои заметки</div>
+                <textarea class="notes-input" id="notesInput" placeholder="Записывай важное, ссылки, идеи..." oninput="saveNotes()"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        const topics = {
+            network: [
+                { id: 'net1', text: 'TCP/IP модель', desc: 'Основа интернета' },
+                { id: 'net2', text: 'DNS', desc: 'Как работают домены' },
+                { id: 'net3', text: 'HTTP/HTTPS', desc: 'Веб-протоколы' },
+                { id: 'net4', text: 'Порты и сервисы', desc: '80, 443, 22, 21...' },
+                { id: 'net5', text: 'Wireshark', desc: 'Анализ трафика' }
+            ],
+            linux: [
+                { id: 'lin1', text: 'Командная строка', desc: 'cd, ls, cat, grep...' },
+                { id: 'lin2', text: 'Права доступа', desc: 'chmod, chown' },
+                { id: 'lin3', text: 'Процессы', desc: 'ps, top, kill' },
+                { id: 'lin4', text: 'Сети в Linux', desc: 'ifconfig, netstat, ss' },
+                { id: 'lin5', text: 'Bash скрипты', desc: 'Автоматизация' }
+            ],
+            security: [
+                { id: 'sec1', text: 'CIA триада', desc: 'Confidentiality, Integrity, Availability' },
+                { id: 'sec2', text: 'Шифрование', desc: 'Симметричное, асимметричное' },
+                { id: 'sec3', text: 'Хеширование', desc: 'MD5, SHA, bcrypt' },
+                { id: 'sec4', text: 'Аутентификация', desc: '2FA, OAuth, JWT' },
+                { id: 'sec5', text: 'OWASP Top 10', desc: 'Главные уязвимости' }
+            ],
+            practice: [
+                { id: 'pra1', text: 'TryHackMe: Pre Security', desc: 'Начальный путь' },
+                { id: 'pra2', text: 'TryHackMe: Complete Beginner', desc: 'Основной курс' },
+                { id: 'pra3', text: 'PortSwigger: SQL Injection', desc: 'Веб-уязвимости' },
+                { id: 'pra4', text: 'PicoCTF: 10 задач', desc: 'CTF практика' },
+                { id: 'pra5', text: 'HackTheBox: 1 машина', desc: 'Реальный взлом' },
+                { id: 'pra6', text: 'Свой проект', desc: 'Сканер или инструмент' }
+            ]
+        };
+
+        let data = {
+            completed: [],
+            startDate: null,
+            lastVisit: null,
+            streak: 0,
+            notes: ''
+        };
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('cybertrack-data');
+            if (saved) {
+                data = JSON.parse(saved);
+            }
+            renderAll();
+            updateDays();
+            updateStreak();
+            loadNotes();
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('cybertrack-data', JSON.stringify(data));
+        }
+
+        // Toggle learning start
+        function toggleLearning() {
+            if (!data.startDate) {
+                data.startDate = new Date().toISOString();
+                data.lastVisit = new Date().toDateString();
+                saveData();
+            }
+            updateDays();
+        }
+
+        // Update days counter
+        function updateDays() {
+            const btn = document.getElementById('startBtn');
+            if (data.startDate) {
+                const start = new Date(data.startDate);
+                const now = new Date();
+                const days = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+                document.getElementById('daysCount').textContent = days;
+                btn.textContent = 'Продолжаем! 💪';
+                btn.style.background = 'rgba(0, 255, 136, 0.3)';
+                btn.style.color = '#00ff88';
+            }
+        }
+
+        // Update streak
+        function updateStreak() {
+            const today = new Date().toDateString();
+            if (data.lastVisit) {
+                const last = new Date(data.lastVisit);
+                const now = new Date();
+                const diff = Math.floor((now - last) / (1000 * 60 * 60 * 24));
+                
+                if (diff === 1) {
+                    data.streak++;
+                } else if (diff > 1) {
+                    data.streak = 1;
+                }
+            } else {
+                data.streak = 1;
+            }
+            data.lastVisit = today;
+            saveData();
+            document.getElementById('streakCount').textContent = data.streak;
+        }
+
+        // Render topics
+        function renderTopics(containerId, topicList, progressId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = topicList.map(topic => {
+                const isCompleted = data.completed.includes(topic.id);
+                return `
+                    <div class="topic-item ${isCompleted ? 'completed' : ''}" onclick="toggleTopic('${topic.id}')">
+                        <div class="topic-checkbox ${isCompleted ? 'checked' : ''}"></div>
+                        <div class="topic-info">
+                            <div class="topic-text">${topic.text}</div>
+                            <div class="topic-desc">${topic.desc}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const completed = topicList.filter(t => data.completed.includes(t.id)).length;
+            document.getElementById(progressId).textContent = `${completed}/${topicList.length}`;
+        }
+
+        // Toggle topic completion
+        function toggleTopic(id) {
+            if (data.completed.includes(id)) {
+                data.completed = data.completed.filter(i => i !== id);
+            } else {
+                data.completed.push(id);
+            }
+            saveData();
+            renderAll();
+        }
+
+        // Render all
+        function renderAll() {
+            renderTopics('networkTopics', topics.network, 'networkProgress');
+            renderTopics('linuxTopics', topics.linux, 'linuxProgress');
+            renderTopics('securityTopics', topics.security, 'securityProgress');
+            renderTopics('practiceTopics', topics.practice, 'practiceProgress');
+            updateStats();
+        }
+
+        // Update stats
+        function updateStats() {
+            const allTopics = [...topics.network, ...topics.linux, ...topics.security, ...topics.practice];
+            const total = allTopics.length;
+            const completed = data.completed.length;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // Switch tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            
+            document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Notes
+        function saveNotes() {
+            data.notes = document.getElementById('notesInput').value;
+            saveData();
+        }
+
+        function loadNotes() {
+            document.getElementById('notesInput').value = data.notes || '';
+        }
+
+        // Init
+        loadData();
+
+        // Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js');
+        }
+    </script>
+</body>
+</html>
